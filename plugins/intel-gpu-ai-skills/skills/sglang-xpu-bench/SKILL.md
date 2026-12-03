@@ -151,7 +151,7 @@ from the date and shell PID.
 
 Use the `$SGLANG_PORT`, `$MODEL`, and `$CONTAINER_NAME` discovered in Step 0:
 
-On `lmsysorg/sglang:v<version>-xpu` the interpreter that has `sglang`
+On `lmsysorg/sglang:v<X.Y.Z>-xpu` the interpreter that has `sglang`
 installed (`/opt/venv/bin/python3`) is already on `PATH`, so `docker exec`
 needs no environment activation. Resolve it once so the same commands also
 work on an older image that hides sglang in a conda env:
