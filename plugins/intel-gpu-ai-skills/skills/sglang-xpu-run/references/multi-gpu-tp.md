@@ -33,6 +33,7 @@ docker run -d --name sglang-xpu-tp \
     --device /dev/dri \
     -v /dev/dri/by-path:/dev/dri/by-path \
     -v "$HOME/.cache/huggingface:/root/.cache/huggingface" \
+    -e HF_TOKEN \
     --group-add "$RENDER_GID" \
     -e ZE_AFFINITY_MASK="$MASK" \
     -e FI_TCP_IFACE=lo \

@@ -202,10 +202,10 @@ so the server reports *ready* and the **first request never returns**
 NIC). If TP still hangs, run `scripts/tp_collective_probe.py` (self-bounding);
 root cause and what does not fix it: `references/multi-gpu-tp.md`.
 
-The launch is the quickstart command with your model and four changes: `--name sglang-xpu-tp`,
-`-e ZE_AFFINITY_MASK="$MASK"` (exactly `--tp` cards), `-e FI_TCP_IFACE=lo` and
-`--tp "$TP"`. Copy the full command, with its `GPU_COUNT` guard and name/port
-checks, from "Launch" in `references/multi-gpu-tp.md`.
+**Before launching TP, read "Launch" in `references/multi-gpu-tp.md` and run
+its two blocks as written** — they carry the `GPU_COUNT` guard and the `MASK`
+derivation that keep `--tp` and `ZE_AFFINITY_MASK` in step. Do not hand-build
+the command from the quickstart.
 
 **TP is not done until you have validated output** — readiness is exactly
 what the all-reduce hang looks like, and a `--tp`/`ZE_AFFINITY_MASK` mismatch
