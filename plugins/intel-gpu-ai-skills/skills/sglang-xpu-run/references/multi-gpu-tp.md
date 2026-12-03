@@ -1,6 +1,6 @@
 # Multi-GPU (TP) on XPU: the all-reduce hang and its fix
 
-Everything here is measured on `v0.5.23-xpu` / 2× Arc Pro B70.
+The findings below are for `v0.5.23-xpu` / Arc Pro B70.
 
 ## Launch
 
