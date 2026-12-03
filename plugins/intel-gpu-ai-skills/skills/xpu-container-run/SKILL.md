@@ -27,7 +27,7 @@ No "Intel container toolkit" needed; passing the DRM nodes is enough.
 
 Comes from the runner skill:
 - vLLM serving → **vllm-xpu-run** (`vllm/vllm-openai-xpu:latest`)
-- SGLang → **sglang-xpu-run** (`lmsysorg/sglang:v<version>-xpu`; that skill
+- SGLang → **sglang-xpu-run** (`lmsysorg/sglang:v<X.Y.Z>-xpu`; that skill
   pins a validated tag — there is no `latest-xpu`)
 - PyTorch / Transformers → **torch-xpu-run**
 
