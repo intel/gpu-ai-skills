@@ -1,6 +1,54 @@
 # Multi-GPU (TP) on XPU: the all-reduce hang and its fix
 
-Everything here is measured on `v0.5.23-xpu` / 2× Arc Pro B70.
+The findings below are for `v0.5.23-xpu` / Arc Pro B70.
+
+## Launch
+
+Run Steps 0 and 1 of `SKILL.md` first (`GPU_COUNT`, `RENDER_GID`, `IMG`), then
+validate the requested TP degree against the cards present:
+
+```sh
+: "${GPU_COUNT:?run Step 0 first}"
+# Set desired TP — must not exceed available XPUs
+TP=${TP:-$GPU_COUNT}
+if [ "$TP" -gt "$GPU_COUNT" ]; then
+    echo "ERROR: requested TP=$TP but only $GPU_COUNT XPU(s) available" >&2
+    exit 1
+fi
+
+MASK=$(python3 -c "print(','.join(str(i) for i in range($TP)))")
+: "${RENDER_GID:?run Step 0 first}" "${IMG:?resolve the image first — see Step 1}"
+echo "Launching TP=$TP on XPUs: $MASK (of $GPU_COUNT available) with $IMG"
+```
+
+Then launch:
+
+```sh
+docker ps -a --format '{{.Names}}' | grep -qx sglang-xpu-tp && {
+    echo "sglang-xpu-tp exists — reuse it, stop it if yours, or pick another literal name"; exit 1; }
+ss -ltn | grep -q ':30000 ' && { echo "port 30000 is in use"; exit 1; }
+
+docker run -d --name sglang-xpu-tp \
+    --network host --ipc=host --shm-size=16g \
+    --device /dev/dri \
+    -v /dev/dri/by-path:/dev/dri/by-path \
+    -v "$HOME/.cache/huggingface:/root/.cache/huggingface" \
+    -e HF_TOKEN \
+    --group-add "$RENDER_GID" \
+    -e ZE_AFFINITY_MASK="$MASK" \
+    -e FI_TCP_IFACE=lo \
+    "$IMG" \
+    python3 -m sglang.launch_server \
+        --model "<model>" \
+        --device xpu --tp "$TP" \
+        --attention-backend intel_xpu \
+        --disable-overlap-schedule --page-size 64 \
+        --host 0.0.0.0 --port 30000
+```
+
+Replace `<model>` before running. The server is not done at *ready*: set
+`NAME=sglang-xpu-tp`, `PORT` and `MODEL`, then run the verify block in
+`SKILL.md`.
 
 ## Symptom
 

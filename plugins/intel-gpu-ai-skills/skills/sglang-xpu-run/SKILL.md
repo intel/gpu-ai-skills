@@ -1,6 +1,6 @@
 ---
 name: sglang-xpu-run
-description: Serve a Hugging Face safetensors model on an Intel GPU using SGLang's XPU backend with the OpenAI-compatible API. Pins the validated `lmsysorg/sglang:v<version>-xpu` release image and flags newer unvalidated releases, then covers the container flag set for Intel DRM devices, the UMD/kernel pairing the image pins, the `--device xpu --attention-backend intel_xpu` flag set, page-size and quantization constraints, multimodal serving, and how to validate output content (not just HTTP 200). Use when the user needs SGLang's RadixAttention prefix caching or grammar-constrained output; for broad-coverage serving on Intel today prefer vllm-xpu-run, and for benchmarking a running server use sglang-xpu-bench.
+description: Serve a Hugging Face safetensors model on an Intel GPU using SGLang's XPU backend with the OpenAI-compatible API. Pins the validated `lmsysorg/sglang:vX.Y.Z-xpu` release image and flags newer unvalidated releases, then covers the container flag set for Intel DRM devices, the UMD/kernel pairing the image pins, the `--device xpu --attention-backend intel_xpu` flag set, page-size and quantization constraints, multimodal serving, and how to validate output content (not just HTTP 200). Use when the user needs SGLang's RadixAttention prefix caching or grammar-constrained output; for broad-coverage serving on Intel today prefer vllm-xpu-run, and for benchmarking a running server use sglang-xpu-bench.
 ---
 
 # sglang-xpu-run
@@ -39,7 +39,7 @@ every `docker run` command below.
 
 | CUDA | Intel |
 |---|---|
-| `lmsysorg/sglang:latest` | `lmsysorg/sglang:v<version>-xpu` — no `latest-xpu` exists; use the validated `$PIN` (Step 1) |
+| `lmsysorg/sglang:latest` | `lmsysorg/sglang:v<X.Y.Z>-xpu` — no `latest-xpu` exists; use the validated `$PIN` (Step 1) |
 | `--gpus all` | `--device /dev/dri -v /dev/dri/by-path:/dev/dri/by-path --group-add <render-gid>` |
 | `--device cuda` (implicit) | `--device xpu` + `--attention-backend intel_xpu` |
 | `--tp 2` | `--tp 2` + `ZE_AFFINITY_MASK=0,1` + `FI_TCP_IFACE=lo` |
@@ -48,7 +48,7 @@ every `docker run` command below.
 
 ## Step 1 — resolve the image tag, then pull
 
-**There is no `latest-xpu` tag** — sgl-project ships one `v<version>-xpu` image per release.
+**There is no `latest-xpu` tag** — sgl-project ships one `v<X.Y.Z>-xpu` image per release.
 **Serve `$PIN`, the tag this pack validated.** The lookup below only reports a newer release; it does not switch to it automatically.
 
 ```sh
@@ -202,45 +202,10 @@ so the server reports *ready* and the **first request never returns**
 NIC). If TP still hangs, run `scripts/tp_collective_probe.py` (self-bounding);
 root cause and what does not fix it: `references/multi-gpu-tp.md`.
 
-First discover available XPUs and validate the requested TP degree:
-
-```sh
-: "${GPU_COUNT:?run Step 0 first}"
-# Set desired TP — must not exceed available XPUs
-TP=${TP:-$GPU_COUNT}
-if [ "$TP" -gt "$GPU_COUNT" ]; then
-    echo "ERROR: requested TP=$TP but only $GPU_COUNT XPU(s) available" >&2
-    exit 1
-fi
-
-MASK=$(python3 -c "print(','.join(str(i) for i in range($TP)))")
-: "${RENDER_GID:?run Step 0 first}" "${IMG:?resolve the image first — see Step 1}"
-echo "Launching TP=$TP on XPUs: $MASK (of $GPU_COUNT available) with $IMG"
-```
-
-Launch:
-
-```sh
-docker ps -a --format '{{.Names}}' | grep -qx sglang-xpu-tp && {
-    echo "sglang-xpu-tp exists — reuse it, stop it if yours, or pick another literal name"; exit 1; }
-ss -ltn | grep -q ':30000 ' && { echo "port 30000 is in use"; exit 1; }
-
-docker run -d --name sglang-xpu-tp \
-    --network host --ipc=host --shm-size=16g \
-    --device /dev/dri \
-    -v /dev/dri/by-path:/dev/dri/by-path \
-    -v "$HOME/.cache/huggingface:/root/.cache/huggingface" \
-    --group-add "$RENDER_GID" \
-    -e ZE_AFFINITY_MASK="$MASK" \
-    -e FI_TCP_IFACE=lo \
-    "$IMG" \
-    python3 -m sglang.launch_server \
-        --model "<model>" \
-        --device xpu --tp "$TP" \
-        --attention-backend intel_xpu \
-        --disable-overlap-schedule --page-size 64 \
-        --host 0.0.0.0 --port 30000
-```
+**Before launching TP, read "Launch" in `references/multi-gpu-tp.md` and run
+its two blocks as written** — they carry the `GPU_COUNT` guard and the `MASK`
+derivation that keep `--tp` and `ZE_AFFINITY_MASK` in step. Do not hand-build
+the command from the quickstart.
 
 **TP is not done until you have validated output** — readiness is exactly
 what the all-reduce hang looks like, and a `--tp`/`ZE_AFFINITY_MASK` mismatch
