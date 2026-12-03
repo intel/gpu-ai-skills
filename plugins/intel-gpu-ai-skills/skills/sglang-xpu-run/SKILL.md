@@ -39,7 +39,7 @@ every `docker run` command below.
 
 | CUDA | Intel |
 |---|---|
-| `lmsysorg/sglang:latest` | `lmsysorg/sglang:v<version>-xpu` — no `latest-xpu` exists; use the validated `$PIN` (Step 1) |
+| `lmsysorg/sglang:latest` | `lmsysorg/sglang:v<X.Y.Z>-xpu` — no `latest-xpu` exists; use the validated `$PIN` (Step 1) |
 | `--gpus all` | `--device /dev/dri -v /dev/dri/by-path:/dev/dri/by-path --group-add <render-gid>` |
 | `--device cuda` (implicit) | `--device xpu` + `--attention-backend intel_xpu` |
 | `--tp 2` | `--tp 2` + `ZE_AFFINITY_MASK=0,1` + `FI_TCP_IFACE=lo` |
@@ -48,7 +48,7 @@ every `docker run` command below.
 
 ## Step 1 — resolve the image tag, then pull
 
-**There is no `latest-xpu` tag** — sgl-project ships one `v<version>-xpu` image per release.
+**There is no `latest-xpu` tag** — sgl-project ships one `v<X.Y.Z>-xpu` image per release.
 **Serve `$PIN`, the tag this pack validated.** The lookup below only reports a newer release; it does not switch to it automatically.
 
 ```sh
