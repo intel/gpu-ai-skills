@@ -13,6 +13,7 @@ These skills are:
  - llamacpp-xpu-run -> "plugins/intel-gpu-ai-skills/skills/llamacpp-xpu-run/SKILL.md"
  - model-can-it-fit -> "plugins/intel-gpu-ai-skills/skills/model-can-it-fit/SKILL.md"
  - model-config-recommend -> "plugins/intel-gpu-ai-skills/skills/model-config-recommend/SKILL.md"
+ - sglang-diffusion-xpu-run -> "plugins/intel-gpu-ai-skills/skills/sglang-diffusion-xpu-run/SKILL.md"
  - sglang-xpu-bench -> "plugins/intel-gpu-ai-skills/skills/sglang-xpu-bench/SKILL.md"
  - sglang-xpu-run -> "plugins/intel-gpu-ai-skills/skills/sglang-xpu-run/SKILL.md"
  - torch-xpu-bench -> "plugins/intel-gpu-ai-skills/skills/torch-xpu-bench/SKILL.md"
@@ -49,6 +50,8 @@ IMPORTANT: When a SKILL.md points at files under its `references/` directory, yo
 - model-can-it-fit: Estimate whether a Hugging Face decoder-only LLM, MoE, VLM, sliding-window, or hybrid state-space (SSM) model fits in Intel GPU VRAM for a quantization, context length, concurrency, runtime, and tensor-parallel setting. Use for memory-fit or max-model-len planning before launch. Reports weights, KV cache, recurrent state, activations, framework overhead, and first mitigation. Not for diffusion. Memory-only — does NOT predict throughput, tokens/sec, latency, or runtime config; route those to bench/deploy/recommend skills.
 
 - model-config-recommend: Recommend how to configure vLLM-XPU for a Hugging Face decoder-only LLM on Intel Arc B-series GPUs: choose quantization, KV dtype, DP/TP layout, max concurrency, and max context using roofline math against published hardware specs. Use when the user asks "How should I configure vLLM?", requests the best vLLM configuration, or asks how to use one or multiple Arc cards. Must run recommend.py; predictions are physics-bounded ranges, not measured throughput. Use after xpu-discover and before vllm-xpu-run.
+
+- sglang-diffusion-xpu-run: Serve a text-to-image or text-to-video diffusion model (Z-Image, FLUX.1, SDXL, Wan2.2) with SGLang Diffusion (`sglang serve` on a diffusers checkpoint) on Intel Arc / Arc Pro B-series GPUs (XPU). Pins the validated `lmsysorg/sglang:vX.Y.Z-xpu` release image, then covers the container flag set for Intel DRM devices, single-card and multi-card layouts (`--num-gpus`, `--tp-size`), SGLang's automatic CPU offload on 32 GB cards, the OpenAI-style image and async video endpoints, and output-validated smoke tests that decode the PNG pixels and the MP4. Use for any SGLang diffusion, image generation or video generation request on Intel XPU. Not for text LLM serving with SGLang (use sglang-xpu-run) or for vLLM-Omni (use vllm-omni-xpu-run).
 
 - sglang-xpu-bench: Benchmark a **running SGLang-XPU server** on an Intel GPU using `sglang.bench_serving`. Measures TTFT, TPOT, ITL, end-to-end latency, and throughput against the OpenAI-compatible endpoint. Use after sglang-xpu-run. Not for vLLM servers (use vllm-xpu-bench) or no-server PyTorch (use torch-xpu-bench).
 

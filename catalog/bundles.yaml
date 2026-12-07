@@ -20,6 +20,7 @@ run:
   - vllm-xpu-run
   - vllm-omni-xpu-run
   - sglang-xpu-run
+  - sglang-diffusion-xpu-run
   - llamacpp-xpu-run
 
 plan:

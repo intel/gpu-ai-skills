@@ -57,6 +57,7 @@ Format follows the [Agent Skills specification](https://agentskills.io/specifica
 | `vllm-xpu-run` | Serve a model with vLLM-XPU's OpenAI-compatible HTTP API. Image picker, flag rationales, multi-GPU patterns. | "Start a vLLM server with Qwen2.5-7B on my Intel GPU." |
 | `vllm-omni-xpu-run` | Serve omni-modality and generative models (Qwen-Omni chat, text-to-image, video, TTS) with vLLM-Omni (`vllm serve --omni`). Image build, per-stage device placement, output-validated smoke tests. | "Serve Qwen2.5-Omni-7B with vLLM-Omni on my Arc Pro B60." |
 | `sglang-xpu-run` | Serve a model with SGLang's XPU backend (`--device xpu --attention-backend intel_xpu`). RadixAttention prefix caching. | "Serve Qwen3 with sglang on my Battlemage GPU." |
+| `sglang-diffusion-xpu-run` | Serve a text-to-image or text-to-video diffusers model (Z-Image, FLUX.1, SDXL, Wan2.2) with SGLang Diffusion (`sglang serve`). Card layouts, automatic offload, image and async video endpoints, pixel- and MP4-validated smoke tests. | "Serve Z-Image-Turbo with SGLang on my Arc Pro GPU and generate a test image." |
 | `llamacpp-xpu-run` | Run a GGUF model via llama.cpp's SYCL backend with an OpenAI-compatible `llama-server`; no Python/PyTorch required. | "Serve this GGUF model locally on my Arc GPU with llama.cpp." |
 
 ### Benchmark — measure how fast
