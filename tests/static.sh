@@ -183,6 +183,11 @@ if tests/vllm-omni-xpu-run.sh; then
 else
     err "tests/vllm-omni-xpu-run.sh failed"
 fi
+if tests/sglang-diffusion-xpu-run.sh; then
+    ok "tests/sglang-diffusion-xpu-run.sh"
+else
+    err "tests/sglang-diffusion-xpu-run.sh failed"
+fi
 if tests/xpu-port.sh; then
     ok "tests/xpu-port.sh"
 else

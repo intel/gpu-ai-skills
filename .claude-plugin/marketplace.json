@@ -81,6 +81,14 @@
       "description": "Serve a Hugging Face safetensors model on an Intel GPU using SGLang's XPU backend with the OpenAI-compatible API. Pins the validated `lmsysorg/sglang:vX.Y.Z-xpu` release image and flags newer unvalidated releases, then covers the container flag set for Intel DRM devices, the UMD/kernel pairing the image pins, the `--device xpu --attention-backend intel_xpu` flag set, page-size and quantization constraints, multimodal serving, and how to validate output content (not just HTTP 200). Use when the user needs SGLang's RadixAttention prefix caching or grammar-constrained output; for broad-coverage serving on Intel today prefer vllm-xpu-run, and for benchmarking a running server use sglang-xpu-bench."
     },
     {
+      "name": "sglang-diffusion-xpu-run",
+      "source": "./plugins/intel-gpu-ai-skills/skills/sglang-diffusion-xpu-run",
+      "skills": [
+        "./"
+      ],
+      "description": "Serve a text-to-image or text-to-video diffusion model (Z-Image, FLUX.1, SDXL, Wan2.2) with SGLang Diffusion (`sglang serve` on a diffusers checkpoint) on Intel Arc / Arc Pro B-series GPUs (XPU). Pins the validated `lmsysorg/sglang:vX.Y.Z-xpu` release image, then covers the container flag set for Intel DRM devices, single-card and multi-card layouts (`--num-gpus`, `--tp-size`), SGLang's automatic CPU offload on 32 GB cards, the OpenAI-style image and async video endpoints, and output-validated smoke tests that decode the PNG pixels and the MP4. Use for any SGLang diffusion, image generation or video generation request on Intel XPU. Not for text LLM serving with SGLang (use sglang-xpu-run) or for vLLM-Omni (use vllm-omni-xpu-run)."
+    },
+    {
       "name": "vllm-xpu-bench",
       "source": "./plugins/intel-gpu-ai-skills/skills/vllm-xpu-bench",
       "skills": [

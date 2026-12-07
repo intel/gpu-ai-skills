@@ -318,6 +318,7 @@ spec-decode context override: `references/image-and-troubleshooting.md`.
 
 - Pure PyTorch / Transformers → **torch-xpu-run**.
 - vLLM serving → **vllm-xpu-run**.
+- Diffusion image and video serving with `sglang serve` → **sglang-diffusion-xpu-run**.
 - Benchmarking → **sglang-xpu-bench**.
 
 ## References

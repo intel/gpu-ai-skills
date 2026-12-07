@@ -38,7 +38,8 @@ VERBOSE=0
 SKILL="plugins/intel-gpu-ai-skills/skills"
 LAUNCH="$SKILL/vllm-xpu-run/scripts/emit_launch.sh"
 OMNI_LAUNCH="$SKILL/vllm-omni-xpu-run/scripts/emit_launch.sh"
-LAUNCHERS=("$LAUNCH" "$OMNI_LAUNCH")
+SGL_DIFF_LAUNCH="$SKILL/sglang-diffusion-xpu-run/scripts/emit_launch.sh"
+LAUNCHERS=("$LAUNCH" "$OMNI_LAUNCH" "$SGL_DIFF_LAUNCH")
 
 pass=0
 fail=0
@@ -146,6 +147,7 @@ assert_absent "no shipped artifact carries --trust-remote-code as a live flag" \
     '*.md' '*.sh' '*.py' '*.txt' '*.yaml' '*.yml' '*.json' \
     ":!$LAUNCH" \
     ":!$OMNI_LAUNCH" \
+    ":!$SGL_DIFF_LAUNCH" \
     ":!$SKILL/model-config-recommend/scripts/recommend.py" \
     ':!evaluation/'
 
